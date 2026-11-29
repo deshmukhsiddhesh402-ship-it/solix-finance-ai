@@ -3,6 +3,7 @@ Solix Finance AI — FastAPI backend entrypoint.
 Run: uvicorn app.main:app --reload --port 8000
 """
 from fastapi import FastAPI, HTTPException
+from uuid import uuid4
 from sqlalchemy import text
 
 from app.core.db import SessionLocal
@@ -33,6 +34,7 @@ async def security_headers(request, call_next):
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+    response.headers["X-Request-ID"] = str(uuid4())
     if settings.ENV.strip().lower() in {"prod", "production"}:
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
