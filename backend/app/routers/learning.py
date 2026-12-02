@@ -5,7 +5,7 @@ Excel, Tally Prime, Power BI, GST, TDS, ITR, Accounting, Finance, and US CMA.
 import json
 import re
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.services.claude_service import ask_claude, learning_tutor_prompt, quiz_generation_prompt
 
@@ -22,10 +22,19 @@ def list_topics():
     return {"topics": TOPICS}
 
 
+def _validate_topic(value: str) -> str:
+    normalized = value.strip()
+    if normalized not in TOPICS:
+        raise ValueError("topic must be one of the supported Learning Mode topics.")
+    return normalized
+
+
 class AskTutorRequest(BaseModel):
     topic: str = Field(min_length=1, max_length=100)
     level: str = Field(default="beginner", pattern=r"^(beginner|intermediate|advanced)$")
     question: str = Field(min_length=1, max_length=2000)
+
+    _topic_validator = field_validator("topic")(_validate_topic)
 
 
 @router.post("/ask")
@@ -38,6 +47,8 @@ class QuizRequest(BaseModel):
     topic: str = Field(min_length=1, max_length=100)
     level: str = Field(default="beginner", pattern=r"^(beginner|intermediate|advanced)$")
     num_questions: int = Field(default=5, ge=1, le=20)
+
+    _topic_validator = field_validator("topic")(_validate_topic)
 
 
 def _strip_json_fences(text: str) -> str:
