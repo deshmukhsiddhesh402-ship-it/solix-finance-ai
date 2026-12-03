@@ -63,6 +63,7 @@ function INR(n: number) {
 export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [isLive, setIsLive] = useState(false);
+  const [backendStatus, setBackendStatus] = useState<"checking" | "connected" | "unavailable">("checking");
   const [kpiCards, setKpiCards] = useState(MOCK_KPIS);
   const [trend, setTrend] = useState(MOCK_TREND);
   const [expenseBreakdown, setExpenseBreakdown] = useState(MOCK_EXPENSE_BREAKDOWN);
@@ -73,6 +74,11 @@ export default function DashboardPage() {
       try {
         const res = await fetch("/api/dashboard/summary");
         const data = await res.json();
+        if (!res.ok) {
+          setBackendStatus("unavailable");
+        } else {
+          setBackendStatus("connected");
+        }
         if (res.ok && data.data_points > 0) {
           const k = data.kpis;
           setKpiCards([
@@ -96,7 +102,8 @@ export default function DashboardPage() {
         }
         // If data_points is 0 (no journal entries posted yet), silently keep the demo data — no error to show, this is expected for a fresh install.
       } catch {
-        // Backend unreachable — keep demo data, don't show an error on a page that's meant to just work.
+        setBackendStatus("unavailable");
+        // Backend unreachable — keep demo data, but disclose that the values are not live.
       } finally {
         setLoading(false);
       }
@@ -111,6 +118,17 @@ export default function DashboardPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-12">
+        {backendStatus === "unavailable" && (
+          <div role="alert" className="mb-6 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+            Live accounting data is unavailable. The dashboard is showing demo values only; do not use them for filing, reconciliation, or business decisions.
+          </div>
+        )}
+        {backendStatus === "connected" && !isLive && !loading && (
+          <div role="status" className="mb-6 rounded-xl border border-sky-400/30 bg-sky-400/10 px-4 py-3 text-sm text-sky-100">
+            Backend connected, but no journal entries were found for this organization. The dashboard is showing demo values until books are posted.
+          </div>
+        )}
+
         <header className="mb-8 flex items-end justify-between flex-wrap gap-3">
           <div>
             <h1 className="text-3xl font-semibold tracking-tight bg-gradient-to-r from-violet-300 to-emerald-300 bg-clip-text text-transparent">
