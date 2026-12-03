@@ -44,6 +44,8 @@ def reconcile(
     If several transactions are plausible matches, return them for review
     rather than selecting one based on input ordering.
     """
+    if isinstance(date_window_days, bool) or not isinstance(date_window_days, int) or date_window_days < 0:
+        raise ValueError("date_window_days must be a non-negative integer.")
     active_bank = set(range(len(bank_lines)))
     active_book = set(range(len(book_lines)))
     matched = []
