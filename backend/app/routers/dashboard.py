@@ -38,6 +38,8 @@ def _date_range(start_date: date | None, end_date: date | None):
     start = start_date or (end - timedelta(days=180))
     if start > end:
         raise HTTPException(400, detail="start_date must be on or before end_date.")
+    if (end - start).days > 366:
+        raise HTTPException(422, detail="Reporting window cannot exceed 366 days.")
     return start, end
 
 
