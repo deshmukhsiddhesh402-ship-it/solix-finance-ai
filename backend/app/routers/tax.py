@@ -2,7 +2,18 @@
 Module 3: Indian Tax — API layer over tax_engine.py
 """
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
+import math
+
+class GstRequest(BaseModel):
+    taxable_value: float
+    gst_rate_pct: float
+    is_interstate: bool
+    @model_validator(mode="after")
+    def require_finite(self):
+        if not all(math.isfinite(v) for v in (self.taxable_value,self.gst_rate_pct)):
+            raise ValueError("GST numeric values must be finite.")
+        return self
 
 from app.services.tax_engine import (
     calculate_gst, GstInvoiceLine, gstr3b_summary, calculate_tds,
