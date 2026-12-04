@@ -143,6 +143,8 @@ def trial_balance(req: TrialBalanceRequest):
 def profit_and_loss(req: TrialBalanceRequest):
     lines = [LedgerLine(**l.dict()) for l in req.lines]
     tb = build_trial_balance(lines)
+    if not tb["is_balanced"]:
+        raise HTTPException(422, detail="Books do not balance — check debit/credit entries.")
     return build_profit_and_loss(tb["rows"])
 
 
