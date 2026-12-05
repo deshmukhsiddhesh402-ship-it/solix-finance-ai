@@ -44,6 +44,11 @@ def reconcile(
     If several transactions are plausible matches, return them for review
     rather than selecting one based on input ordering.
     """
+    for line in [*bank_lines, *book_lines]:
+        if not isinstance(line.amount, (int, float)) or isinstance(line.amount, bool):
+            raise ValueError("Bank and book line amounts must be numeric.")
+        if line.amount < 0:
+            raise ValueError("Bank and book line amounts cannot be negative.")
     active_bank = set(range(len(bank_lines)))
     active_book = set(range(len(book_lines)))
     matched = []
