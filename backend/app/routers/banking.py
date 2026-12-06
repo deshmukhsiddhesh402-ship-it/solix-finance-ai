@@ -3,7 +3,8 @@ import math
 from datetime import date
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
+import uuid
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.services.banking_engine import BankLine, BookLine, reconcile, reconciled_balance
@@ -85,6 +86,11 @@ def reconcile_endpoint(
     org_id: str = Query(...),
     _user: str = Depends(require_permission("reports", "create")),
 ):
+    try:
+        uuid.UUID(str(org_id))
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise HTTPException(422, detail="Invalid organization identifier.") from exc
+
     bank_lines = [BankLine(**l.model_dump()) for l in req.bank_lines]
     book_lines = [BookLine(**l.model_dump()) for l in req.book_lines]
     result = reconcile(bank_lines, book_lines, req.date_window_days)
