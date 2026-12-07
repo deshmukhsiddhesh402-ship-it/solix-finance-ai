@@ -24,6 +24,9 @@ class BankLine:
     txn_type: Literal["credit", "debit"]
     mode: str = ""                # RTGS, NEFT, IMPS, UPI, CHEQUE
 
+    def __post_init__(self) -> None:
+        _validate_transaction_identity(self.id, self.txn_date, self.txn_type)
+
 
 @dataclass
 class BookLine:
@@ -32,6 +35,22 @@ class BookLine:
     description: str
     amount: float                 # always positive
     txn_type: Literal["credit", "debit"]  # credit = money in per books, debit = money out
+
+    def __post_init__(self) -> None:
+        _validate_transaction_identity(self.id, self.txn_date, self.txn_type)
+
+
+def _validate_transaction_identity(
+    line_id: str,
+    txn_date: date,
+    txn_type: str,
+) -> None:
+    if not isinstance(line_id, str) or not line_id.strip():
+        raise ValueError("transaction id must be a non-empty string")
+    if not isinstance(txn_date, date):
+        raise ValueError("transaction date must be a date")
+    if isinstance(txn_type, bool) or txn_type not in {"credit", "debit"}:
+        raise ValueError("transaction type must be 'credit' or 'debit'")
 
 
 def reconcile(
