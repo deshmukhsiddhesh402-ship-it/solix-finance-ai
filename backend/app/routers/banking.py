@@ -3,7 +3,7 @@ import math
 from datetime import date
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, field_validator, model_validator
 
 from app.services.banking_engine import BankLine, BookLine, reconcile, reconciled_balance
@@ -87,7 +87,10 @@ def reconcile_endpoint(
 ):
     bank_lines = [BankLine(**l.model_dump()) for l in req.bank_lines]
     book_lines = [BookLine(**l.model_dump()) for l in req.book_lines]
-    result = reconcile(bank_lines, book_lines, req.date_window_days)
+    try:
+        result = reconcile(bank_lines, book_lines, req.date_window_days)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     requires_manual_review = bool(result["ambiguous_matches"])
     result["reconciliation_statement"] = {
         "balance_as_per_bank": req.balance_as_per_bank,
