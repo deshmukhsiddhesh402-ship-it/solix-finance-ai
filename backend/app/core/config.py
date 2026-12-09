@@ -33,6 +33,10 @@ class Settings(BaseSettings):
                 parsed = urlparse(origin.strip())
                 if parsed.scheme not in {"http", "https"} or not parsed.netloc:
                     raise ValueError("Production ALLOWED_ORIGINS must contain valid HTTP(S) origins.")
+                if parsed.path not in {"", "/"} or parsed.params or parsed.query or parsed.fragment:
+                    raise ValueError("Production ALLOWED_ORIGINS must contain origins without paths or query parameters.")
+                if parsed.username or parsed.password:
+                    raise ValueError("Production ALLOWED_ORIGINS cannot contain credentials.")
                 if parsed.hostname in {"localhost", "127.0.0.1", "::1"}:
                     raise ValueError("Production ALLOWED_ORIGINS cannot use localhost.")
         if self.JWT_ALGORITHM not in {"HS256", "HS384", "HS512"}:
