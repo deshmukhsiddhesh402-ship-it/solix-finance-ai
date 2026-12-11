@@ -7,11 +7,12 @@ membership, role, input schemas, tool allowlists, and approval state.
 from fastapi import APIRouter, Depends
 from app.routers.enterprise import require_permission
 from app.services.agent_registry import list_agents
+from app.schemas.agents import AgentCatalogResponse
 
 router = APIRouter()
 
 
-@router.get("/catalog")
+@router.get("/catalog", response_model=AgentCatalogResponse)
 def agent_catalog(
     _user: str = Depends(require_permission("reports", "view")),
 ):
