@@ -19,3 +19,15 @@ Production image publishing and the optional deployment webhook run only on push
 ## Current limitations
 
 The current database schema is a single SQL file; no migration verification has been performed. The Copilot's required Anthropic key and OAuth provider credentials are deployment-specific. Banking integrations, email/SMS delivery, and tax rule updates are not configured by this guide.
+
+
+## Production Compose environment
+
+When using `docker-compose.prod.yml`, provide these values through the shell or the Compose interpolation `.env` file before starting services:
+
+- `POSTGRES_USER`
+- `POSTGRES_PASSWORD` (use a strong, unique value)
+- `POSTGRES_DB`
+- `DATABASE_URL` (must use the same database username, password, host, and database name)
+
+The production Compose file intentionally has no fallback database credentials. It sets `ENV=production` for the backend regardless of values in the backend `.env` file. Keep `JWT_SECRET` and other application secrets in the backend runtime environment or secret manager; never commit them.
