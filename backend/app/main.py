@@ -50,7 +50,8 @@ app.include_router(invoice_ocr.router, prefix="/api/ocr", tags=["OCR & Invoice P
 app.include_router(dashboard.router, prefix="/api/dashboard", tags=["Live Dashboard"])
 app.include_router(copilot.router, prefix="/api/copilot", tags=["AI Finance Copilot"])
 app.include_router(enterprise.router, prefix="/api/enterprise", tags=["Enterprise Features"])
-app.include_router(billing.router, prefix="/api/billing", tags=["Subscription Billing"])\napp.include_router(agents.router, prefix="/api/agents", tags=["Finance Agents"])
+app.include_router(billing.router, prefix="/api/billing", tags=["Subscription Billing"])
+app.include_router(agents.router, prefix="/api/agents", tags=["Finance Agents"])
 
 
 @app.get("/api/health", tags=["System"])
