@@ -5,8 +5,12 @@ from typing import List
 from urllib.parse import urlparse
 
 
+SUPPORTED_ENVIRONMENTS = {"dev", "development", "test", "staging", "prod", "production"}
+
+
 class Settings(BaseSettings):
-    ENV: str = "development"
+    # No default: deployments must deliberately choose their operating mode.
+    ENV: str
     ALLOWED_ORIGINS: List[str] = ["http://localhost:3000"]
     DATABASE_URL: str = "postgresql://solix:solix@localhost:5432/solix_finance_ai"
     REDIS_URL: str = "redis://localhost:6379/0"
@@ -21,8 +25,16 @@ class Settings(BaseSettings):
     JWT_EXPIRE_MINUTES: int = 60 * 24 * 7
 
     @model_validator(mode="after")
-    def require_production_secrets(self):
-        if self.ENV.strip().lower() in {"prod", "production"}:
+    def validate_environment_and_secrets(self):
+        environment = self.ENV.strip().lower()
+        if environment not in SUPPORTED_ENVIRONMENTS:
+            raise ValueError(
+                "ENV must be explicitly set to one of: "
+                + ", ".join(sorted(SUPPORTED_ENVIRONMENTS))
+            )
+        self.ENV = environment
+
+        if environment in {"prod", "production"}:
             if self.JWT_SECRET == "change-me-in-production" or len(self.JWT_SECRET) < 32:
                 raise ValueError("Production requires a JWT_SECRET of at least 32 characters.")
             if self.DATABASE_URL == "postgresql://solix:solix@localhost:5432/solix_finance_ai":
