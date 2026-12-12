@@ -8,7 +8,7 @@ from sqlalchemy import text
 from app.core.db import SessionLocal
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import excel_ai, accounting, tax, banking, analysis, chat, excel_automation, learning, auth, invoice_ocr, dashboard, copilot, enterprise, billing
+from app.routers import excel_ai, accounting, tax, banking, analysis, chat, excel_automation, learning, auth, invoice_ocr, dashboard, copilot, enterprise, billing, agents
 from app.core.config import settings
 
 app = FastAPI(
@@ -51,6 +51,7 @@ app.include_router(dashboard.router, prefix="/api/dashboard", tags=["Live Dashbo
 app.include_router(copilot.router, prefix="/api/copilot", tags=["AI Finance Copilot"])
 app.include_router(enterprise.router, prefix="/api/enterprise", tags=["Enterprise Features"])
 app.include_router(billing.router, prefix="/api/billing", tags=["Subscription Billing"])
+app.include_router(agents.router, prefix="/api/agents", tags=["Finance Agents"])
 
 
 @app.get("/api/health", tags=["System"])
