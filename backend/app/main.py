@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers import excel_ai, accounting, tax, banking, analysis, chat, excel_automation, learning, auth, invoice_ocr, dashboard, copilot, enterprise, billing
 from app.core.config import settings
+from app.schemas.system import HealthResponse, ReadinessResponse
 
 app = FastAPI(
     title="Solix Finance AI API",
@@ -53,13 +54,13 @@ app.include_router(enterprise.router, prefix="/api/enterprise", tags=["Enterpris
 app.include_router(billing.router, prefix="/api/billing", tags=["Subscription Billing"])
 
 
-@app.get("/api/health", tags=["System"])
+@app.get("/api/health", response_model=HealthResponse, tags=["System"])
 def health_check():
     """Simple liveness check used by Docker/Railway health probes."""
     return {"status": "ok", "service": "solix-finance-ai-backend"}
 
 
-@app.get("/api/ready", tags=["System"])
+@app.get("/api/ready", response_model=ReadinessResponse, tags=["System"])
 def readiness_check():
     """Readiness probe: verify the backend can create a session and reach its database."""
     db = None
