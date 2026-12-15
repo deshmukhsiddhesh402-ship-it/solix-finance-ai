@@ -44,9 +44,9 @@ jobs:
           EXPECTED_PLAN_AUTHOR: github-actions[bot]
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          workflow_name: solix-gemini-approved-implementation
+          workflow_name: gemini-plan-execute
           github_issue_number: ${{ github.event.issue.number }}
-          prompt: /gemini-plan-execute
+          prompt: /solix-gemini-execute
           settings: |
             {
               "model": { "maxSessionTurns": 25 },
