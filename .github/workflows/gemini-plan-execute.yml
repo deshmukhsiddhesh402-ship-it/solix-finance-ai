@@ -22,7 +22,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout default branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
           ref: ${{ github.event.repository.default_branch }}
@@ -37,7 +37,7 @@ jobs:
           jq -n --arg issue "$ISSUE_NUMBER" --arg repository "$REPOSITORY" --arg plan_ref "$APPROVED_PLAN_REFERENCE" '{issue_number:$issue, repository:$repository, approved_plan_reference:$plan_ref}' > .gemini/context.json
 
       - name: Run Gemini approved implementation agent
-        uses: google-github-actions/run-gemini-cli@v0
+        uses: google-github-actions/run-gemini-cli@f77273f4c914e4bf38440cf36a0369cb64a37489 # v0
         env:
           GEMINI_CLI_TRUST_WORKSPACE: "true"
           GITHUB_TOKEN: ${{ github.token }}
