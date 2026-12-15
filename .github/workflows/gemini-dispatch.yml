@@ -1,0 +1,75 @@
+name: "Solix Gemini Coding Agent Dispatcher"
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  dispatch:
+    if: >-
+      ${{ github.event.sender.type == 'User' &&
+      startsWith(github.event.comment.body, '@gemini-cli') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) }}
+    runs-on: ubuntu-latest
+    outputs:
+      command: ${{ steps.command.outputs.command }}
+      additional_context: ${{ steps.command.outputs.additional_context }}
+    steps:
+      - name: Parse trusted maintainer command
+        id: command
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7
+        env:
+          REQUEST: ${{ github.event.comment.body }}
+        with:
+          script: |
+            const request = process.env.REQUEST || "";
+            if (request.startsWith("@gemini-cli /approve ")) {
+              core.setOutput("command", "approve");
+              core.setOutput("additional_context", request.replace(/^@gemini-cli \/approve\s+/, "").trim());
+            } else if (request.startsWith("@gemini-cli")) {
+              core.setOutput("command", "invoke");
+              core.setOutput("additional_context", request.replace(/^@gemini-cli\s*/, "").trim());
+            } else {
+              core.setOutput("command", "ignore");
+            }
+
+      - name: Acknowledge request
+        if: ${{ steps.command.outputs.command == 'invoke' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPOSITORY" --body "Solix AI agent received your request. It will inspect the code and post a plan first. No code changes will be made until you approve that exact plan."
+
+  invoke:
+    needs: dispatch
+    if: ${{ needs.dispatch.outputs.command == 'invoke' }}
+    uses: ./.github/workflows/gemini-invoke.yml
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+      pull-requests: read
+    with:
+      additional_context: ${{ needs.dispatch.outputs.additional_context }}
+    secrets: inherit
+
+  plan-execute:
+    needs: dispatch
+    if: ${{ needs.dispatch.outputs.command == 'approve' }}
+    uses: ./.github/workflows/gemini-plan-execute.yml
+    permissions:
+      contents: write
+      id-token: write
+      issues: write
+      pull-requests: write
+    with:
+      additional_context: ${{ needs.dispatch.outputs.additional_context }}
+    secrets: inherit
