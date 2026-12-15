@@ -46,7 +46,7 @@ jobs:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           workflow_name: solix-gemini-plan
           github_issue_number: ${{ github.event.issue.number }}
-          prompt: /gemini-invoke
+          prompt: /solix-gemini-plan
           settings: |
             {
               "model": { "maxSessionTurns": 20 },
