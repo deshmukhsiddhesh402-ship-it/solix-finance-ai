@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     ALLOWED_ORIGINS: List[str] = ["http://localhost:3000"]
     DATABASE_URL: str = "postgresql://solix:solix@localhost:5432/solix_finance_ai"
     REDIS_URL: str = "redis://localhost:6379/0"
+    MONGODB_URI: str = ""
+    MONGODB_DATABASE: str = "solix_finance_ai"
+    MONGODB_SERVER_SELECTION_TIMEOUT_MS: int = 3000
     ANTHROPIC_API_KEY: str = ""
     CLAUDE_MODEL: str = "claude-sonnet-4-6"
     VOYAGE_API_KEY: str = ""
@@ -35,6 +38,12 @@ class Settings(BaseSettings):
                     raise ValueError("Production ALLOWED_ORIGINS must contain valid HTTP(S) origins.")
                 if parsed.hostname in {"localhost", "127.0.0.1", "::1"}:
                     raise ValueError("Production ALLOWED_ORIGINS cannot use localhost.")
+        if self.MONGODB_URI and not self.MONGODB_URI.startswith(("mongodb://", "mongodb+srv://")):
+            raise ValueError("MONGODB_URI must use mongodb:// or mongodb+srv://.")
+        if not self.MONGODB_DATABASE.strip():
+            raise ValueError("MONGODB_DATABASE must not be empty.")
+        if self.MONGODB_SERVER_SELECTION_TIMEOUT_MS < 500:
+            raise ValueError("MONGODB_SERVER_SELECTION_TIMEOUT_MS must be at least 500.")
         if self.JWT_ALGORITHM not in {"HS256", "HS384", "HS512"}:
             raise ValueError("JWT_ALGORITHM must be one of HS256, HS384, or HS512.")
         if self.JWT_EXPIRE_MINUTES <= 0:
