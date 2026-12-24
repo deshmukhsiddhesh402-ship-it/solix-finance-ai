@@ -32,7 +32,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {
-  const segments = context.params.segments || [];
+  const { segments: routeSegments } = await context.params;
+  const segments = routeSegments || [];
   if (segments.length !== 2) return notFound();
 
   const itemId = encodeURIComponent(segments[0]);
