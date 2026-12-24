@@ -3,14 +3,10 @@
 An AI-powered finance & Excel platform for CAs, accounting firms, and finance students.
 
 ## Honest scope note
-This scaffold gives you a **real, running foundation** plus **one fully working module**
-(AI Excel Assistant) end-to-end, plus **working calculation engines** for the Accounting
-and Indian Tax modules (trial balance, ratios, GST/TDS/Income Tax). It is not the entire
-12-module platform — that is a multi-month build. Use this as the base and we add one
-module at a time on top of it, exactly as you build now.
+This repository contains a working application foundation and multiple implemented finance modules, but feature completeness varies. Several areas still require integration, tenant-level authorization, live-infrastructure testing, or operational services before production use. The scope and known limitations are listed below; do not treat a module label or UI screen as proof of production readiness.
 
 ## Stack
-- Frontend: Next.js 14 (App Router) + TypeScript + Tailwind CSS + shadcn/ui + Recharts
+- Frontend: Next.js 15.5.29 (App Router) + React 19 + TypeScript + Tailwind CSS + Recharts 3
 - Backend: FastAPI (Python) — single backend, no Node duplication
 - DB: PostgreSQL (schema in `database/schema.sql`), pgvector for RAG embeddings
 - Cache: Redis
@@ -61,7 +57,7 @@ npm run dev
 ## Environment variables
 See `backend/.env.example` and `frontend/.env.local.example`.
 
-## Status: all 10 planned modules built
+## Implemented modules and capabilities (completion varies)
 1. ✅ AI Excel Assistant — formula explain/generate/fix, VBA generator, Office Scripts, Pivot Table planner
 2. ✅ Accounting core — Journal → Trial Balance → P&L → Balance Sheet, ratios, depreciation (SLM/WDV), FIFO/LIFO/WAVG inventory
 3. ✅ Indian Tax — GST calculator + GSTR-3B summary, TDS calculator, Income Tax (new regime, FY2025-26)
@@ -71,7 +67,7 @@ See `backend/.env.example` and `frontend/.env.local.example`.
 7. ✅ AI Chat / RAG — PDF/Excel/**Word**/text upload, chunking, **real semantic search via Voyage AI embeddings + pgvector** when `VOYAGE_API_KEY` is set, with automatic fallback to TF-IDF keyword retrieval when it isn't. Every answer cites the source document by name.
 8. ✅ Excel Automation — auto-clean, dedupe, error detection, rule-based expense categorization, cleaned-file download
 9. ✅ Learning Mode — AI tutor + auto-generated quizzes (Excel, Advanced Excel, Tally Prime, Power BI, GST, TDS, ITR, Accounting, Finance, US CMA)
-10. ✅ Auth + Deployment — Google/Microsoft OAuth + Email OTP via NextAuth, Dockerfiles, docker-compose, and a full deployment guide (`DEPLOYMENT.md`) for Vercel/Railway/AWS
+10. ⚠️ Auth and containerization foundation — Google/Microsoft OAuth and Email OTP via NextAuth, Dockerfiles, and Docker Compose are present. Production OAuth, OTP delivery, secrets, database, and hosting configuration must be supplied and verified per environment. A checked-in `DEPLOYMENT.md` guide is not currently present.
 
 ## Post-launch priority additions (built after the initial 10 modules)
 11. ✅ **Real RAG with embeddings** — Voyage AI + pgvector semantic search, with graceful TF-IDF fallback (see "Enabling real semantic RAG" below)
@@ -108,7 +104,7 @@ end-to-end in your environment.
 - **Voice Assistant, Document Scanner UI, Fraud Detection, Cash Flow Prediction** — not built; these are reasonable next additions once the core is validated with real users
 - **E-way Bill / E-invoice generation, GSTR-1/GSTR-9 full filing flows** — GST calculation logic exists, but government-portal integration (GSP/ASP APIs) is a separate, compliance-heavy build
 - **Multi-tenant billing/subscription logic** — the `organizations` table supports it, but Stripe/Razorpay integration isn't wired
-- **Production-grade session storage** — AI Chat and Excel Automation currently use in-memory dicts; swap for Redis/S3 before real traffic (documented in `DEPLOYMENT.md`)
+- **Production-grade session storage** — AI Chat and Excel Automation currently use in-memory dicts; swap for Redis/S3 before real traffic (deployment-specific storage configuration is still required)
 
 ## Run locally (all services)
 ```bash
