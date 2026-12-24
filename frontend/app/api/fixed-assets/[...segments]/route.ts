@@ -33,7 +33,8 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
 }
 
 export async function POST(request: NextRequest, context: RouteContext) {
-  const segments = context.params.segments || [];
+  const { segments: routeSegments } = await context.params;
+  const segments = routeSegments || [];
   if (segments.length !== 2) return notFound();
 
   const assetId = encodeURIComponent(segments[0]);
@@ -62,7 +63,8 @@ export async function POST(request: NextRequest, context: RouteContext) {
 }
 
 export async function GET(request: NextRequest, context: RouteContext) {
-  const segments = context.params.segments || [];
+  const { segments: routeSegments } = await context.params;
+  const segments = routeSegments || [];
   if (segments.length !== 2 || segments[1] !== "audit-history") return notFound();
 
   const assetId = encodeURIComponent(segments[0]);
