@@ -157,7 +157,7 @@ export default function DashboardPage() {
                 <YAxis stroke="#94a3b8" fontSize={12} tickFormatter={(v) => `₹${v / 100000}L`} />
                 <Tooltip
                   contentStyle={{ background: "#111122", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8 }}
-                  formatter={(v: number) => INR(v)}
+                  formatter={(value) => INR(Number(value ?? 0))}
                 />
                 <Line type="monotone" dataKey="revenue" stroke="#10b981" strokeWidth={2} dot={false} name="Revenue" />
                 <Line type="monotone" dataKey="expenses" stroke="#f59e0b" strokeWidth={2} dot={false} name="Expenses" />
@@ -172,7 +172,7 @@ export default function DashboardPage() {
                 <Pie data={expenseBreakdown} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80} paddingAngle={2}>
                   {expenseBreakdown.map((entry, i) => <Cell key={i} fill={entry.color} />)}
                 </Pie>
-                <Tooltip formatter={(v: number) => INR(v)} contentStyle={{ background: "#111122", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8 }} />
+                <Tooltip formatter={(value) => INR(Number(value ?? 0))} contentStyle={{ background: "#111122", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8 }} />
               </PieChart>
             </ResponsiveContainer>
             <div className="grid grid-cols-2 gap-1.5 mt-2 text-xs">
@@ -192,7 +192,7 @@ export default function DashboardPage() {
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
                 <XAxis dataKey="month" stroke="#94a3b8" fontSize={12} />
                 <YAxis stroke="#94a3b8" fontSize={12} tickFormatter={(v) => `₹${v / 100000}L`} />
-                <Tooltip formatter={(v: number) => INR(v)} contentStyle={{ background: "#111122", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8 }} />
+                <Tooltip formatter={(value) => INR(Number(value ?? 0))} contentStyle={{ background: "#111122", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8 }} />
                 <Bar dataKey="net" fill="#8b5cf6" radius={[6, 6, 0, 0]} name="Net Cash Flow" />
               </BarChart>
             </ResponsiveContainer>
