@@ -63,6 +63,8 @@ PR #340's architectural boundary is appropriate in principle: MongoDB is optiona
 
 ## 4. CI workflow findings
 
+**Main's latest observed CI run is failing.** Push run 46151965610 on main commit 975a31c5 (2026-11-28) completed with failure: the backend test job failed, frontend lint/build passed, and the Docker backend build/deploy jobs were skipped. The backend summary was 22 failed and 182 passed, with failures in fixed-asset and inventory lifecycle imports. Treat this as the current main baseline until a newer main-branch run proves otherwise.
+
 Main contains two workflows:
 
 - .github/workflows/ci.yml — backend pytest and frontend lint/build on pull requests, plus pushes to main/security branches.
