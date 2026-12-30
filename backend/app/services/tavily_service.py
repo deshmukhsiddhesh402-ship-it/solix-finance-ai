@@ -66,9 +66,9 @@ def _build_query(question: str, history: list[dict[str, str]]) -> str:
     # Only user-supplied conversation context is included; no account data is
     # queried or appended. Keep the actual search query bounded and readable.
     context = [
-        f"{turn['role']}: {turn['content'][:1000]}"
-        for turn in (history or [])[-4:]
-        if turn.get("content")
+        f"user: {turn['content'][:500]}"
+        for turn in (history or [])[-8:]
+        if turn.get("role") == "user" and turn.get("content")
     ]
     if not context:
         return question.strip()
