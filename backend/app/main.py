@@ -8,12 +8,12 @@ from sqlalchemy import text
 from app.core.db import SessionLocal
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import excel_ai, accounting, tax, banking, analysis, chat, excel_automation, learning, auth, invoice_ocr, dashboard, copilot, enterprise, billing
+from app.routers import excel_ai, accounting, tax, banking, analysis, chat, excel_automation, learning, auth, invoice_ocr, dashboard, copilot, enterprise, billing, research
 from app.core.config import settings
 
 app = FastAPI(
     title="Solix Finance AI API",
-    description="AI-powered finance, accounting, and Excel automation backend.",
+    description="AI-powered finance, accounting, and Excel automation platform.",
     version="0.1.0",
 )
 
@@ -49,6 +49,7 @@ app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
 app.include_router(invoice_ocr.router, prefix="/api/ocr", tags=["OCR & Invoice Processing"])
 app.include_router(dashboard.router, prefix="/api/dashboard", tags=["Live Dashboard"])
 app.include_router(copilot.router, prefix="/api/copilot", tags=["AI Finance Copilot"])
+app.include_router(research.router, prefix="/api/copilot", tags=["Web Research"])
 app.include_router(enterprise.router, prefix="/api/enterprise", tags=["Enterprise Features"])
 app.include_router(billing.router, prefix="/api/billing", tags=["Subscription Billing"])
 

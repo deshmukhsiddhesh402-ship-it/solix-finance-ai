@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Wand2, Calculator, Receipt, LayoutDashboard, Landmark, TrendingUp, MessageSquare, Sparkles, GraduationCap, ScanLine, Bot, ShieldCheck, CreditCard } from "lucide-react";
+import { Wand2, Calculator, Receipt, LayoutDashboard, Landmark, TrendingUp, MessageSquare, Sparkles, GraduationCap, ScanLine, Bot, ShieldCheck, CreditCard, Globe } from "lucide-react";
 
 const MODULES = [
   { href: "/excel-assistant", title: "AI Excel Assistant", desc: "Explain, generate, fix formulas. VBA, Office Scripts, Pivot plans.", icon: Wand2, color: "from-violet-600/20 to-indigo-600/20 border-violet-400/30" },
@@ -13,6 +13,7 @@ const MODULES = [
   { href: "/learning", title: "Learning Mode", desc: "Excel, Tally, Power BI, GST, TDS, ITR, Accounting, Finance, US CMA.", icon: GraduationCap, color: "from-fuchsia-600/20 to-indigo-600/20 border-fuchsia-400/30" },
   { href: "/invoice-ocr", title: "OCR & Invoice Processing", desc: "Extract vendor, GSTIN, amounts from invoices — export to Excel or journal entries.", icon: ScanLine, color: "from-teal-600/20 to-violet-600/20 border-teal-400/30" },
   { href: "/copilot", title: "AI Finance Copilot", desc: "Ask about your books in plain language — expenses, profit drivers, forecasts, GST.", icon: Bot, color: "from-violet-600/20 to-emerald-600/20 border-violet-400/30" },
+  { href: "/research", title: "Live Web Research", desc: "Research current finance, GST, tax and market topics with cited web sources.", icon: Globe, color: "from-sky-600/20 to-teal-600/20 border-sky-400/30" },
   { href: "/admin", title: "Enterprise Admin", desc: "Roles & permissions (Admin/Accountant/Auditor), audit log, API keys.", icon: ShieldCheck, color: "from-sky-600/20 to-indigo-600/20 border-sky-400/30" },
   { href: "/pricing", title: "Pricing & Billing", desc: "Trial, Pro, and Enterprise plans — subscribe via Razorpay (UPI/cards).", icon: CreditCard, color: "from-violet-600/20 to-amber-600/20 border-violet-400/30" },
 ];
