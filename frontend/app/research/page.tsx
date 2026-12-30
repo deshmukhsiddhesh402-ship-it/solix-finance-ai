@@ -47,7 +47,7 @@ export default function WebResearchPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || data.error || "Research request failed.");
       setAnswer(data);
-      setHistory((current) => [...current, { role: "user", content: q }, { role: "assistant", content: data.answer }].slice(-12));
+      setHistory((current) => [...current, { role: "user" as const, content: q }, { role: "assistant" as const, content: data.answer }].slice(-12));
       setQuestion("");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Research request failed.");
