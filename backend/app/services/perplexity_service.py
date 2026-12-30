@@ -87,7 +87,7 @@ def extract_sources(output: Any, limit: int = 20) -> list[dict[str, str]]:
 
 def _make_client():
     from perplexity import Perplexity
-    return Perplexity(api_key=settings.PERPLEXITY_API_KEY, timeout=60.0, max_retries=0)
+    return Perplexity(api_key=settings.PERPLEXITY_API_KEY, timeout=60.0)
 
 
 def _create_response(client, request: dict[str, Any]):
