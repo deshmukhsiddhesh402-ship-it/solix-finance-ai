@@ -14,7 +14,7 @@ module at a time on top of it, exactly as you build now.
 - Backend: FastAPI (Python) — single backend, no Node duplication
 - DB: PostgreSQL (schema in `database/schema.sql`), pgvector for RAG embeddings
 - Cache: Redis
-- AI: Claude API (Anthropic) as primary/only provider for v1
+- AI: Claude API (Anthropic) for private-document RAG and deterministic copilot orchestration; optional Tavily Search API for external web research
 - Auth: NextAuth.js (Google + Microsoft OAuth) + custom OTP endpoint
 
 ## Folder structure
@@ -115,3 +115,24 @@ end-to-end in your environment.
 docker compose up --build
 ```
 Or run frontend/backend separately — see below.
+
+
+## Live web research (optional Tavily Search)
+
+The **Live Web Research** module uses Tavily Search for current, web-grounded public sources. It is intentionally separate from Claude-backed private-document RAG and the deterministic accounting engine: it receives the user's research question and explicitly supplied conversation context, never private ledger rows or uploaded documents.
+
+### Configure the backend
+
+1. Create a free account at [Tavily](https://app.tavily.com) and generate an API key. Tavily currently advertises 1,000 free API credits per month with no credit card required.
+2. Set `TAVILY_API_KEY` in the backend environment (for local development, add it to `backend/.env`; for hosting, add it to the backend service's private environment variables).
+3. Restart the backend after setting the variable. Do not put this key in frontend environment variables, source control, browser code, or chat messages.
+4. Open **Live Web Research** from the Solix dashboard. The feature requires an authenticated user with the organization's `reports:view` permission.
+
+The integration uses Tavily's Search REST API with basic search depth (one credit per search), up to eight results, and Tavily's answer field. It does not use a paid Perplexity dependency or require a model override.
+
+### Validation and limitations
+
+- Without `TAVILY_API_KEY`, the endpoint returns HTTP 503 and the rest of Solix continues to work.
+- Tavily's free tier is limited to the monthly credits and rate limits shown in its dashboard. Requests stop when credits are exhausted; do not enable a paid plan unless you explicitly choose to.
+- A real API smoke test requires a valid key and should be performed in a private backend environment. Never commit the key or expose it to the frontend.
+- Web research is informational and may be incomplete. Verify important tax, GST, legal, and compliance decisions against current official sources and qualified professionals.
