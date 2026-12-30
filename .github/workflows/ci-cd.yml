@@ -59,8 +59,22 @@ jobs:
       - name: Reject tracked environment files
         shell: bash
         run: |
-          if git ls-files | grep -E '(^|/)\\.env($|\\.)'; then
-            echo "Tracked environment files detected. Use .env.example templates and repository secrets instead."
+          set -euo pipefail
+
+          matches_env_files() {
+            grep -E '(^|/)\.env(\..*)?$' | grep -Ev '\.example$'
+          }
+
+          # Regression check: real environment files must match; example templates stay allowed.
+          expected="$(printf '%s\n' backend/.env backend/.env.local backend/.env.production.local)"
+          actual="$(printf '%s\n' backend/.env backend/.env.local backend/.env.production.local backend/.env.example frontend/.env.local.example | matches_env_files || true)"
+          if [[ "$actual" != "$expected" ]]; then
+            echo "Environment-file guard regression check failed."
+            exit 1
+          fi
+
+          if git ls-files | matches_env_files; then
+            echo "Tracked environment files detected. Keep only .env.example templates and use repository secrets."
             exit 1
           fi
 
